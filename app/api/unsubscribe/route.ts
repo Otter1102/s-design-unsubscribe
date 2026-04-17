@@ -6,7 +6,7 @@ const BLOCKLIST_SHEET = "ブロックリスト";
 
 function getAuth() {
   const raw = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
-  if (!raw) throw new Error("GOOGLE_SERVICE_ACCOUNT_JSON is not set");
+  if (!raw) throw new Error("サーバー設定エラー: 認証情報が未設定です");
 
   const creds = JSON.parse(raw);
   return new google.auth.GoogleAuth({
