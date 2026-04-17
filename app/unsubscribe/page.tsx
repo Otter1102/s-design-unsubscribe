@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 function UnsubscribeForm() {
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "done" | "already" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
@@ -30,7 +30,8 @@ function UnsubscribeForm() {
         body: JSON.stringify({ email }),
       });
       if (res.ok) {
-        setStatus("done");
+        const d = await res.json().catch(() => ({}));
+        setStatus(d.already ? "already" : "done");
       } else {
         const d = await res.json().catch(() => ({}));
         throw new Error(d.error || "サーバーエラーが発生しました");
@@ -44,7 +45,6 @@ function UnsubscribeForm() {
   if (status === "done") {
     return (
       <div className="text-center">
-        {/* チェックサークル */}
         <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-[#E63946]/10 border-2 border-[#E63946] flex items-center justify-center">
           <svg className="w-10 h-10 text-[#E63946]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
@@ -55,6 +55,24 @@ function UnsubscribeForm() {
           <span className="text-white font-medium">{email}</span><br />
           以降のメール送信を停止いたします。<br />
           ご不便をおかけし、大変申し訳ございません。
+        </p>
+      </div>
+    );
+  }
+
+  if (status === "already") {
+    return (
+      <div className="text-center">
+        <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-[#333]/50 border-2 border-[#555] flex items-center justify-center">
+          <svg className="w-10 h-10 text-[#888]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h2 className="text-2xl font-bold text-white mb-3">すでに登録済みです</h2>
+        <p className="text-[#888] text-sm leading-relaxed">
+          <span className="text-white font-medium">{email}</span><br />
+          こちらのアドレスはすでに配信停止リストに登録されています。<br />
+          今後もメールは届きませんのでご安心ください。
         </p>
       </div>
     );

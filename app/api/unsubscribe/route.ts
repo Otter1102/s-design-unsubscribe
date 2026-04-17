@@ -40,21 +40,22 @@ export async function POST(req: NextRequest) {
       (r) => r[0]?.toString().trim().toLowerCase() === normalized
     );
 
-    if (!already) {
-      // ② 末尾に追記
-      await sheets.spreadsheets.values.append({
-        spreadsheetId: SPREADSHEET_ID,
-        range: `${BLOCKLIST_SHEET}!A:A`,
-        valueInputOption: "RAW",
-        insertDataOption: "INSERT_ROWS",
-        requestBody: { values: [[normalized]] },
-      });
+    if (already) {
+      return NextResponse.json({ ok: true, already: true });
     }
 
-    return NextResponse.json({ ok: true });
+    // ② 末尾に追記
+    await sheets.spreadsheets.values.append({
+      spreadsheetId: SPREADSHEET_ID,
+      range: `${BLOCKLIST_SHEET}!A:A`,
+      valueInputOption: "RAW",
+      insertDataOption: "INSERT_ROWS",
+      requestBody: { values: [[normalized]] },
+    });
+
+    return NextResponse.json({ ok: true, already: false });
   } catch (err: unknown) {
     console.error("[unsubscribe] error:", err);
-    const msg = err instanceof Error ? err.message : "Unknown error";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return NextResponse.json({ error: "サーバーエラーが発生しました。しばらく後にお試しください。" }, { status: 500 });
   }
 }
